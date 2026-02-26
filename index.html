@@ -1,0 +1,1960 @@
+
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Research OS</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <style>
+        /* --- 🎨 Theme Configuration --- */
+        :root {
+            --bg-body: #f3f6fc;        
+            --bg-sidebar: #ffffff;     
+            --primary: #65558f;        
+            --primary-light: #eaddff;
+            --text-main: #1d1b20;
+            --text-muted: #49454f;
+            --border: #cac4d0;
+            --white: #ffffff;
+            --danger: #b3261e;
+            --warning: #f59e0b;
+            --success: #2e7d32;
+            
+            --dark-bg: #1e1e1e;
+            --dark-card: #2d2d2d;
+            --dark-text: #e3e3e3;
+            --dark-border: #444444;
+            --dark-accent: #d0bcff; 
+        }
+
+        * { 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            margin: 0; 
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            overflow: hidden; 
+        }
+
+        h1, h2, h3, h4, button, label, .font-head { 
+            font-family: 'Prompt', sans-serif; 
+        }
+
+        /* --- ✨ STARRY NIGHT LOGIN --- */
+        #login-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            display: flex; justify-content: center; align-items: center; z-index: 9999;
+            overflow: hidden;
+            transition: opacity 0.5s ease;
+        }
+
+        #stars-container { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; 
+        }
+        
+        .star {
+            position: absolute; background: white; border-radius: 50%; opacity: 0.5;
+            animation: twinkle var(--duration) ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 0.8; transform: scale(1.2); }
+        }
+
+        .login-card-luxury {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            padding: 50px 40px; border-radius: 24px;
+            width: 90%; max-width: 420px; text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3); color: white;
+            animation: floatUp 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative; z-index: 10;
+        }
+
+        .login-title { 
+            font-family: 'Prompt', sans-serif; font-size: 32px; font-weight: 600; 
+            color: #ffffff; margin-bottom: 10px; text-shadow: 0 2px 4px rgba(0,0,0,0.2); 
+        }
+        .login-subtitle { 
+            color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 30px; 
+        }
+
+        .login-input-luxury {
+            width: 100%; background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px; padding: 14px; font-size: 16px; font-family: 'Sarabun', sans-serif;
+            color: white; text-align: center; transition: all 0.3s; margin-bottom: 16px;
+        }
+        .login-input-luxury:focus { 
+            outline: none; background: rgba(0, 0, 0, 0.4); border-color: rgba(255, 255, 255, 0.5); 
+            box-shadow: 0 0 15px rgba(255,255,255,0.1); 
+        }
+        .login-input-luxury::placeholder { color: rgba(255,255,255,0.5); }
+
+        .login-btn-luxury {
+            width: 100%; padding: 14px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border: none; border-radius: 50px; font-family: 'Prompt', sans-serif;
+            font-size: 16px; font-weight: 600; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4); transition: transform 0.2s;
+        }
+        .login-btn-luxury:hover { 
+            transform: translateY(-2px); box-shadow: 0 6px 20px rgba(118, 75, 162, 0.6); filter: brightness(1.1); 
+        }
+
+        .divider { 
+            display: flex; align-items: center; text-align: center; color: rgba(255,255,255,0.5); 
+            margin: 20px 0; font-size: 12px; 
+        }
+        .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        .divider:not(:empty)::before { margin-right: .5em; }
+        .divider:not(:empty)::after { margin-left: .5em; }
+
+        .btn-google {
+            width: 100%; padding: 12px; background: white; color: #1f1f1f;
+            border: none; border-radius: 50px; font-family: 'Prompt', sans-serif;
+            font-size: 15px; font-weight: 500; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: transform 0.2s, background 0.2s;
+        }
+        .btn-google:hover { transform: translateY(-2px); background: #f8f9fa; }
+
+        @keyframes floatUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- MOBILE HEADER --- */
+        .mobile-header {
+            display: none; height: 64px; background: var(--white); border-bottom: 1px solid var(--border);
+            align-items: center; justify-content: space-between; padding: 0 16px;
+            position: fixed; top: 0; left: 0; width: 100%; z-index: 20;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 280px; background: var(--bg-sidebar); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; padding: 24px 16px; z-index: 1001; flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+        .sidebar-brand { 
+            font-size: 20px; color: var(--primary); margin-bottom: 32px; 
+            display: flex; align-items: center; gap: 12px; padding: 0 12px; font-weight: 600; font-family: 'Prompt'; 
+        }
+        .nav-item {
+            padding: 16px 24px; cursor: pointer; display: flex; align-items: center; gap: 12px;
+            color: var(--text-muted); transition: 0.2s; font-size: 14px; font-weight: 500;
+            border-radius: 100px; margin-bottom: 4px;
+        }
+        .nav-item:hover { background: rgba(29, 27, 32, 0.08); }
+        .nav-item.active { background: var(--primary-light); color: #21005d; font-weight: 600; }
+        .nav-item i { font-size: 24px; }
+
+        /* Overlay */
+        #sidebar-overlay { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.5); z-index: 1000; opacity: 0; transition: opacity 0.3s ease; 
+        }
+        #sidebar-overlay.active { display: block; opacity: 1; }
+
+        /* --- MAIN CONTENT --- */
+        .main-content { 
+            flex: 1; overflow-y: auto; overflow-x: auto; position: relative; 
+            display: flex; flex-direction: column; padding: 24px; transition: margin-left 0.3s ease; 
+        }
+        .container-wrapper { width: 100%; max-width: 1400px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; }
+        .view-section { display: none; width: 100%; height: 100%; animation: fadeIn 0.3s; }
+        .view-section.active { display: block; }
+
+        /* --- BUILDER & FORMS --- */
+        .builder-container { max-width: 800px; margin: 0 auto; padding-bottom: 120px; }
+        .builder-header-title { color: var(--primary); font-size: 24px; font-weight: 700; margin-bottom: 24px; border-bottom: 2px solid var(--primary); padding-bottom: 12px; }
+        .template-selector-box { background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 12px; padding: 16px; margin-bottom: 32px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+        .form-name-input { width: 100%; padding: 16px; font-size: 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--white); margin-bottom: 32px; font-family: 'Sarabun'; }
+        .form-name-input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 4px var(--primary-light); }
+        .builder-section { background: var(--white); border-radius: 16px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid transparent; transition: 0.2s; }
+        .builder-section:focus-within { border-color: var(--primary); }
+        .sec-header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+        .sec-title-input { flex: 1; border: none; font-size: 18px; font-weight: 600; color: var(--text-main); background: transparent; padding: 8px; border-bottom: 1px solid transparent; }
+        .sec-title-input:focus { outline: none; border-bottom: 2px solid var(--primary); }
+        .builder-field { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+        .field-row { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 12px; }
+        .f-input { flex: 1; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; }
+        .f-select { width: 160px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; }
+        .btn-add-q { display: block; margin: 20px auto 0; background: var(--white); border: 1px solid #e2e8f0; color: var(--text-main); font-weight: 600; padding: 10px 24px; border-radius: 50px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); cursor: pointer; transition: 0.2s; }
+        .btn-add-sec-global { width: 100%; border: 2px dashed #cbd5e1; background: transparent; color: #64748b; font-size: 16px; font-weight: 600; padding: 20px; border-radius: 50px; cursor: pointer; transition: 0.2s; margin-top: 10px; }
+        .builder-actions { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 16px; z-index: 100; }
+        @media screen and (min-width: 769px) { .builder-actions { padding-right: 40px; padding-left: 300px; } }
+
+        /* --- OPTIONS BUILDER --- */
+        .b-opts-wrapper { background:#f1f5f9; padding:12px; border-radius:12px; margin-top:12px; border:1px dashed var(--border); }
+        .b-opts-list { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+        .b-opt-row { display:flex; align-items:center; gap:8px; }
+        .b-opt-row input { background:white; }
+        .btn-small { padding:6px 12px; font-size:12px; border-radius:50px; border:1px solid var(--border); background:white; cursor:pointer; }
+        .btn-small:hover { background:#f8fafc; color:var(--primary); border-color:var(--primary); }
+
+        /* --- SCALE & ENTRY --- */
+        .scale-config { display: none; padding: 10px; background: #eef2ff; border-radius: 8px; margin-bottom: 12px; }
+        .scale-config-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .scale-entry-container { width: 100%; padding: 10px 0; }
+        .scale-labels-display { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; margin-bottom: 12px; font-size: 13px; color: var(--text-muted); }
+        .scale-labels-display span:nth-child(1) { text-align: left; }
+        .scale-labels-display span:nth-child(2) { text-align: center; font-weight: 500; color: var(--primary); }
+        .scale-labels-display span:nth-child(3) { text-align: right; }
+        
+        .scale-radios-scroll { display: flex; justify-content: space-between; align-items: center; gap: 10px; overflow-x: auto; padding-bottom: 10px; -webkit-overflow-scrolling: touch; }
+        
+        .scale-option { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; position: relative; min-width: 40px; }
+        .scale-option span { font-size: 14px; font-weight: 500; color: var(--text-main); }
+        .scale-option input { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+
+        /* --- ENTRY (Modified for Collaboration Roles) --- */
+        .entry-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; height: 100%; min-height: 0; transition: all 0.3s ease; }
+        .entry-grid.viewer-mode { grid-template-columns: 1fr; }
+        .entry-grid.viewer-mode .form-panel { display: none !important; }
+
+        .form-panel { background: var(--white); border-radius: 24px; padding: 32px; overflow-y: hidden; border: 1px solid var(--border); height: 100%; display: flex; flex-direction: column; position: relative; }
+        .history-panel { background: var(--dark-bg); color: var(--dark-text); border-radius: 24px; padding: 24px; overflow-y: hidden; display: flex; flex-direction: column; height: 100%; }
+
+        /* --- PREVIEW & STEP ENTRY --- */
+        .step-container { flex: 1; display: none; flex-direction: column; justify-content: center; overflow-y: auto; min-height: 300px; animation: fadeIn 0.3s; padding-bottom: 80px; }
+        .step-container.active { display: flex; }
+        
+        .preview-container { flex: 1; overflow-y: auto; display: none; animation: fadeIn 0.3s; }
+        .preview-container.active { display: block; }
+        .preview-section { margin-bottom: 24px; }
+        .preview-title { font-weight: 700; color: var(--primary); font-size: 18px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+        .preview-item { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; font-size: 14px; color: var(--text-muted); }
+        .preview-item i { margin-top: 3px; color: var(--primary); }
+
+        .step-item { display: none; animation: fadeIn 0.3s ease; }
+        .step-item.active { display: block; }
+        .step-question { font-size: 22px; font-weight: 600; color: var(--primary); margin-bottom: 24px; line-height: 1.4; }
+        .step-input-area { margin-bottom: 24px; position: relative; }
+        
+        .step-controls { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); gap: 12px; background: var(--white); position: sticky; bottom: 0; z-index: 10; }
+        .step-controls button { min-width: 120px; font-size: 16px; padding: 12px 24px; justify-content: center; }
+        .step-progress { font-size: 14px; color: var(--text-muted); font-weight: 500; white-space: nowrap; text-align: center; }
+        
+        .step-input-large { width: 100%; font-size: 20px; padding: 16px; border: 2px solid var(--border); border-radius: 12px; transition: 0.2s; font-family: 'Sarabun'; }
+        .step-input-large:focus { border-color: var(--primary); outline: none; box-shadow: 0 4px 12px rgba(101, 85, 143, 0.1); }
+        .step-input-large.input-error { border-color: var(--danger); box-shadow: 0 0 0 4px rgba(179, 38, 30, 0.1); animation: shake 0.3s; }
+        
+        .step-radio-group { display: flex; flex-direction: column; gap: 12px; }
+        .step-radio-opt { display: flex; align-items: center; padding: 16px; border: 2px solid var(--border); border-radius: 12px; cursor: pointer; transition: 0.2s; }
+        .step-radio-opt:hover { background: var(--bg-body); }
+        .step-radio-opt.selected { border-color: var(--primary); background: var(--primary-light); color: #21005d; }
+        .step-radio-opt input { margin-right: 16px; transform: scale(1.5); accent-color: var(--primary); }
+
+        .step-error-msg { color: var(--danger); font-size: 14px; font-weight: 600; margin-top: 8px; display: none; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* --- COMPONENTS --- */
+        .g-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 16px; transition: 0.2s; position: relative; }
+        .g-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        
+        .btn-delete-proj { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; border: none; background: #fff0f0; color: #b3261e; display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; transition: 0.2s; }
+        
+        /* New Share Button Styles */
+        .btn-share-card { position: absolute; bottom: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; border: none; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; transition: 0.2s; font-size: 18px; }
+        .g-card:hover .btn-delete-proj, .g-card:hover .btn-share-card { opacity: 1; }
+        .btn-share-card:hover { transform: scale(1.1); background: #bae6fd; }
+
+        .clean-input { width: 100%; border: none; border-bottom: 1px solid var(--border); padding: 12px 0; font-size: 16px; background: transparent; transition: 0.3s; }
+        .clean-input:focus { outline: none; border-bottom: 2px solid var(--primary); background: rgba(101, 85, 143, 0.04); }
+        .clean-input.input-error { border-bottom: 2px solid var(--danger); background: #fff0f0; }
+        .error-msg { color: var(--danger); font-size: 12px; margin-top: 4px; display: none; }
+        .btn { padding: 10px 24px; border-radius: 100px; border: none; font-weight: 500; cursor: pointer; transition: 0.2s; display:inline-flex; align-items:center; gap:8px; font-family:'Prompt'; }
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        .btn-secondary { background: var(--white); color: var(--text-main); border: 1px solid var(--border); }
+        .btn-dark { background: var(--dark-accent); color: #1e1e1e; width: 100%; justify-content:center; margin-top:16px; }
+        .btn-warning { background: var(--warning); color: white; }
+
+        /* --- TABLE --- */
+        .table-container { flex: 1; overflow: auto; margin-top: 10px; border: 1px solid var(--dark-border); border-radius: 12px; }
+        .dark-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; min-width: 400px; }
+        .dark-table th { text-align: left; padding: 14px; color: var(--dark-accent); background: var(--dark-card); position: sticky; top: 0; z-index: 10; border-bottom: 2px solid var(--dark-border); white-space: nowrap; }
+        .dark-table td { padding: 14px; border-bottom: 1px solid #333; color: #ccc; vertical-align: middle; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+        .dark-table tr:hover td { background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; }
+        .btn-icon-edit { background: rgba(255,255,255,0.1); border: none; color: var(--dark-accent); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; }
+
+        @media screen and (max-width: 1024px) { 
+            .entry-grid { grid-template-columns: 1fr; gap: 16px; } 
+            .form-panel, .history-panel { height: auto; min-height: 400px; } 
+            .main-content { overflow-y: auto; } 
+        }
+        
+        @media screen and (max-width: 768px) {
+            .mobile-header { display: flex; }
+            .sidebar { position: fixed; top: 0; left: 0; width: 280px; height: 100%; transform: translateX(-100%); box-shadow: 4px 0 20px rgba(0,0,0,0.1); border-right: 1px solid var(--border); border-top: none; flex-direction: column; justify-content: flex-start; padding: 24px 16px; }
+            .sidebar.active { transform: translateX(0); }
+            .sidebar-brand, .logout-desktop { display: flex; }
+            .nav-item { flex-direction: row; gap: 12px; padding: 16px 24px; background: transparent; font-size: 14px; border-radius: 100px; width: 100%; }
+            .nav-item.active i { padding: 0; background: transparent; }
+            .main-content { margin-top: 64px; padding: 16px; }
+            .container-wrapper { height: auto; display: block; }
+            .entry-grid { display: flex; flex-direction: column; gap: 16px; height: auto; }
+            .form-panel { padding: 20px; border-radius: 16px; height: auto; border: none; }
+            .history-panel { border-radius: 16px; height: 400px; }
+            .builder-actions { padding-left: 24px; padding-bottom: 24px; }
+            .field-row { flex-wrap: wrap; gap: 8px; }
+            .f-select { width: 100%; } 
+            .f-input { min-width: 100%; } 
+            .sec-header { flex-wrap: wrap; }
+            .btn-del-sec { margin-left: auto; }
+            .btn-delete-proj, .btn-share-card { opacity: 1; }
+            
+            /* Responsive Step Controls - ALWAYS VISIBLE */
+            .step-controls { display: flex !important; flex-wrap: wrap; gap: 8px; padding-top: 16px; border-top: none; }
+            .step-controls button { flex: 1; justify-content: center; padding: 14px; font-size: 16px; }
+            .step-progress { width: 100%; text-align: center; order: -1; margin-bottom: 12px; font-size: 15px; }
+        }
+        @keyframes fadeIn { from {opacity: 0; transform: translateY(10px);} to {opacity: 1; transform: translateY(0);} }
+
+        /* --- STATUS BADGE & MODAL --- */
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 12px; border-radius: 50px; font-size: 12px; font-weight: 600;
+        }
+        .status-cloud { background: #dcfce7; color: #14532d; border: 1px solid #bbf7d0; }
+        .status-local { background: #ffedd5; color: #7c2d12; border: 1px solid #fed7aa; }
+
+        .modal-missing, .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 5000; justify-content: center; align-items: center; }
+        .modal-missing-content, .modal-content { background: white; width: 90%; max-width: 500px; padding: 30px; border-radius: 20px; text-align: center; animation: popIn 0.3s ease; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .modal-content { text-align: left; } /* For custom forms */
+        
+        .badge-shared { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 50px; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+        .badge-shared.owner { background: #e0f2fe; color: #0284c7; }
+        .badge-shared.joined { background: #fef08a; color: #b45309; }
+
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <!-- SUCCESS MODAL -->
+    <div id="modal-save-success" class="modal-missing">
+        <div class="modal-missing-content" style="max-width:400px; text-align:center;">
+            <div style="font-size:64px; color:var(--success); margin-bottom:16px;"><i class="ph ph-check-circle"></i></div>
+            <h2 style="margin:0; color:var(--text-main);">บันทึกข้อมูลเรียบร้อย</h2>
+            <p style="color:var(--text-muted); font-size:14px; margin-top:8px;">คุณต้องการทำรายการต่อหรือไม่?</p>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px;">
+                <button class="btn btn-secondary" onclick="app.entry.finishEntry()" style="justify-content:center; padding:14px;">
+                    <i class="ph ph-house"></i> พอแค่นี้
+                </button>
+                <button class="btn btn-primary" onclick="app.entry.nextEntry()" style="justify-content:center; padding:14px;">
+                    <i class="ph ph-plus"></i> ทำรายการต่อ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Single Field Missing Modal -->
+    <div id="modal-step-missing" class="modal-missing">
+        <div class="modal-missing-content" style="text-align:center;">
+            <div style="font-size:48px; color:var(--warning); margin-bottom:16px;"><i class="ph ph-warning-circle"></i></div>
+            <h2 style="margin:0; color:var(--text-main);">ยังไม่ได้ระบุข้อมูล</h2>
+            <p style="color:var(--text-muted); font-size:14px; margin-top:8px;" id="step-missing-msg">ข้อนี้จำเป็นต้องตอบ ต้องการทำอย่างไร?</p>
+            
+            <div style="background:#f1f5f9; padding:16px; border-radius:12px; margin:24px 0 16px;">
+                <label style="font-size:13px; color:var(--text-muted); display:block; margin-bottom:8px;">หากต้องการข้าม โปรดระบุรหัส (Code):</label>
+                <input type="number" id="missing-custom-input" class="step-input-large" style="width:120px; text-align:center; padding:8px; font-size:20px; border:2px solid var(--border);" value="-99">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button class="btn btn-secondary" onclick="app.entry.confirmSkip('back')" style="font-size:13px; padding:10px; flex-direction:column; gap:4px; height:auto;">
+                    <i class="ph ph-arrow-left" style="font-size:20px;"></i> กลับไปกรอก
+                </button>
+                <button class="btn btn-warning" onclick="app.entry.confirmSkip('empty')" style="font-size:13px; padding:10px; flex-direction:column; gap:4px; height:auto; background:#fff7ed; color:#c2410c; border:1px solid #fdba74;">
+                    <i class="ph ph-prohibit" style="font-size:20px;"></i> เว้นว่าง (System)
+                </button>
+            </div>
+            
+            <button class="btn btn-primary" onclick="app.entry.confirmSkip('custom')" style="width:100%; margin-top:10px; justify-content:center; padding:12px;">
+                <i class="ph ph-check-circle" style="font-size:20px;"></i> ยืนยันใช้รหัสข้างต้น
+            </button>
+        </div>
+    </div>
+
+    <!-- Header (Mobile) -->
+    <div class="mobile-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+            <button class="btn btn-secondary" style="padding:8px; border:none; background:transparent;" onclick="app.toggleSidebar()">
+                <i class="ph ph-list" style="font-size:24px;"></i>
+            </button>
+            <div style="font-weight:700; color:var(--primary); font-size:18px; display:flex; align-items:center; gap:8px;">
+                <i class="ph ph-hexagon-fill"></i> Research OS
+            </div>
+        </div>
+        <button class="btn btn-secondary" style="padding:8px; border:none;" onclick="app.logout()">
+            <i class="ph ph-sign-out" style="font-size:24px;"></i>
+        </button>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen">
+        <div id="stars-container"></div>
+        <div class="login-card-luxury">
+            <h2 class="login-title">ยินดีต้อนรับ</h2>
+            <p class="login-subtitle">ระบบจัดการข้อมูลงานวิจัยอัจฉริยะ</p>
+            
+            <div style="margin-bottom:20px; text-align:left;">
+                <input type="text" id="login-input" class="login-input-luxury" placeholder="ระบุชื่อผู้ใช้งาน (Local)...">
+                <button class="login-btn-luxury" onclick="app.loginManual()">เข้าสู่ระบบ</button>
+            </div>
+
+            <div class="divider">หรือเชื่อมต่อ Cloud</div>
+            
+            <button class="btn-google" onclick="app.loginGoogle()">
+                <svg width="20" height="20" viewBox="0 0 24 24">
+                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                </svg>
+                <span id="google-btn-text">Sign in with Google</span>
+            </button>
+            <p style="color:rgba(255,255,255,0.5); font-size:11px; margin-top:16px;">
+                <i class="ph ph-shield-check"></i> บันทึกข้อมูลปลอดภัย ล็อกอินกลับมาข้อมูลยังอยู่ครบ
+            </p>
+        </div>
+    </div>
+
+    <!-- App Layout -->
+    <div id="app-layout" style="display:none;">
+        <div id="sidebar-overlay" onclick="app.toggleSidebar()"></div> 
+        <aside class="sidebar" id="sidebar-menu">
+            <div class="sidebar-brand">
+                <i class="ph ph-hexagon-fill"></i> <span>Research OS</span>
+            </div>
+            
+            <div style="padding:0 12px; margin-bottom:24px;">
+                <div id="user-badge" class="status-badge status-local">
+                    <i class="ph ph-user"></i> <span id="user-display-name">Guest</span>
+                </div>
+            </div>
+
+            <div style="width:100%;">
+                <div class="nav-item active" onclick="app.nav('projects')" id="nav-projects"><i class="ph ph-folder-open"></i> <span>ชุดข้อมูล</span></div>
+                <div class="nav-item" onclick="app.nav('builder')" id="nav-builder"><i class="ph ph-pencil-simple-line"></i> <span>สร้างฟอร์ม</span></div>
+                <div class="nav-item" onclick="app.nav('profile')" id="nav-profile"><i class="ph ph-user-circle"></i> <span>โปรไฟล์</span></div>
+            </div>
+            
+            <div class="logout-desktop" style="margin-top:auto;">
+                <div class="nav-item" onclick="app.nav('feedback')" id="nav-feedback"><i class="ph ph-chat-teardrop-text"></i> <span>ข้อเสนอแนะ</span></div>
+                <div class="nav-item" onclick="app.logout()"><i class="ph ph-sign-out"></i> <span>ออกจากระบบ</span></div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="container-wrapper">
+                
+                <!-- VIEW: PROJECTS -->
+                <div id="view-projects" class="view-section active">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:32px; flex-wrap:wrap; gap:16px;">
+                        <div><h2 style="margin:0;">ชุดข้อมูลของฉัน</h2></div>
+                        <div style="display:flex; gap:12px;">
+                            <button class="btn btn-secondary" onclick="app.projects.join()"><i class="ph ph-users"></i> เข้าร่วมด้วยรหัส</button>
+                            <button class="btn btn-primary" onclick="app.modals.newProject()"><i class="ph ph-plus"></i> สร้างใหม่</button>
+                        </div>
+                    </div>
+                    <div id="project-list-container" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:24px;"></div>
+                </div>
+
+                <!-- VIEW: BUILDER -->
+                <div id="view-builder" class="view-section">
+                    <div class="builder-container">
+                        <div class="builder-header-title">แก้ไข Template</div>
+                        <div class="template-selector-box">
+                            <label style="font-weight:600; color:var(--text-main);"><i class="ph ph-folder-open"></i> โหลดเพื่อสร้างฟอร์ม : </label>
+                            <div style="display:flex; gap:8px; flex:1; min-width:200px;">
+                                <select id="builder-load-select" class="clean-input" style="background:white; border-radius:8px; padding:8px 12px; border:1px solid var(--border);">
+                                    <option value="">-- สร้างใหม่ --</option>
+                                </select>
+                                <button class="btn btn-primary" onclick="app.builder.loadSelected()" style="padding:8px 16px;">โหลด</button>
+                            </div>
+                        </div>
+                        <div style="margin-bottom:8px; font-weight:600; color:var(--text-muted);">ชื่อแบบสอบถาม</div>
+                        <input type="text" id="b-form-name" class="form-name-input" placeholder="เช่น แบบสำรวจความพึงพอใจ">
+                        <div id="builder-sections-list"></div>
+                        <button class="btn-add-sec-global" onclick="app.builder.addSection()">+ เพิ่มส่วน (Section)</button>
+                    </div>
+                    <div class="builder-actions">
+                        <button class="btn btn-secondary" onclick="app.nav('projects')">ยกเลิก</button>
+                        <button class="btn btn-primary" style="background:#4ade80; color:#064e3b; box-shadow:none;" onclick="app.builder.save()">บันทึก Template</button>
+                    </div>
+                </div>
+
+                <!-- VIEW: ENTRY -->
+                <div id="view-entry" class="view-section">
+                    <div style="margin-bottom:24px; display:flex; align-items:center; gap:16px;">
+                        <button class="btn btn-secondary" style="border-radius:50%; width:40px; height:40px; padding:0; justify-content:center;" onclick="app.nav('projects')"><i class="ph ph-arrow-left"></i></button>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <h3 style="margin:0; font-size:20px;" id="entry-project-title">...</h3>
+                            <!-- แสดงสถานะการทำงานร่วมกัน -->
+                            <span id="collab-badge" style="display:none; font-size:11px; font-weight:bold;"></span>
+                        </div>
+                    </div>
+                    <div class="entry-grid" id="entry-main-grid">
+                        <div class="form-panel" id="entry-form-panel">
+                            <div style="margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:16px;">
+                                <label style="font-weight:600; color:var(--primary);">เลือก Template</label>
+                                <select id="template-select" class="clean-input" style="font-size:16px; margin-top:8px;" onchange="app.entry.loadFields()">
+                                    <option>-- เลือก --</option>
+                                </select>
+                            </div>
+                            
+                            <form id="data-form" style="display:flex; flex-direction:column; height:100%;" onsubmit="return false;">
+                                <input type="hidden" id="edit-id">
+                                
+                                <!-- Preview Area -->
+                                <div id="entry-preview-container" class="preview-container">
+                                    <div style="text-align:center; color:var(--text-muted); padding-top:40px;">กรุณาเลือก Template เพื่อเริ่มกรอกข้อมูล</div>
+                                </div>
+
+                                <!-- Step Entry Area -->
+                                <div id="entry-steps-container" class="step-container"></div>
+
+                                <!-- Controls (Always Visible Layout) -->
+                                <div class="step-controls" id="step-controls" style="display:none;">
+                                    <button type="button" id="btn-step-prev" class="btn btn-secondary" onclick="app.entry.prevStep()"><i class="ph ph-arrow-left"></i> ย้อนกลับ</button>
+                                    <span class="step-progress" id="step-progress-text">ข้อ 1 / 10</span>
+                                    <button type="button" id="btn-step-next" class="btn btn-primary" onclick="app.entry.nextStep()">ถัดไป <i class="ph ph-arrow-right"></i></button>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="history-panel">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                                <h3 style="margin:0; color:var(--white);">ประวัติ (History)</h3>
+                                <span id="record-count" style="background:var(--dark-accent); color:#000; padding:4px 12px; border-radius:100px; font-size:12px; font-weight:bold;">0</span>
+                            </div>
+                            <div id="dynamic-table-container" class="table-container"></div>
+                            <button class="btn btn-dark" onclick="app.exportCSV()"><i class="ph ph-download-simple"></i> โหลดไฟล์ CSV</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: FEEDBACK -->
+                <div id="view-feedback" class="view-section">
+                    <div class="builder-container">
+                        <div class="builder-header-title">ข้อร้องเรียน - ข้อเสนอแนะ</div>
+                        <div class="g-card">
+                            <form id="feedback-form" onsubmit="app.feedback.submit(event)">
+                                
+                                <div class="field-container" style="margin-bottom:16px;">
+                                    <label style="font-weight:600; margin-bottom:8px; display:block;">หัวเรื่อง <span style="color:red">*</span></label>
+                                    <input type="text" id="fb-title" class="clean-input" required placeholder="ระบุหัวเรื่องที่ต้องการเสนอแนะ...">
+                                </div>
+                                
+                                <div class="field-container" style="margin-bottom:16px;">
+                                    <label style="font-weight:600; margin-bottom:8px; display:block;">รายละเอียด <span style="color:red">*</span></label>
+                                    <textarea id="fb-details" class="clean-input" required placeholder="อธิบายรายละเอียดเพิ่มเติม..." rows="4" style="resize:vertical;"></textarea>
+                                </div>
+                                
+                                <div class="field-container" style="margin-bottom:16px;">
+                                    <label style="font-weight:600; margin-bottom:8px; display:block;">ผู้เขียน (ไม่บังคับ)</label>
+                                    <select id="fb-author-type" class="clean-input">
+                                        <option value="">-- เลือกประเภทผู้เขียน --</option>
+                                        <option value="บุคคลทั่วไป">บุคคลทั่วไป</option>
+                                        <option value="นักศึกษา">นักศึกษา</option>
+                                        <option value="บุคลากรภายใน">บุคลากรภายใน</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="field-container" style="margin-bottom:16px;">
+                                    <label style="font-weight:600; margin-bottom:8px; display:block;">เบอร์โทรศัพท์/มือถือ (ไม่บังคับ)</label>
+                                    <input type="text" id="fb-phone" class="clean-input" placeholder="ระบุเบอร์ติดต่อ...">
+                                </div>
+                                
+                                <div class="field-container" style="margin-bottom:16px;">
+                                    <label style="font-weight:600; margin-bottom:8px; display:block;">E-mail (ไม่บังคับ)</label>
+                                    <input type="email" id="fb-email" class="clean-input" placeholder="ระบุอีเมล...">
+                                </div>
+                                
+                                <div class="field-container" style="margin-bottom:16px;">
+                                    <label style="font-weight:600; margin-bottom:8px; display:block;">อื่นๆ</label>
+                                    <input type="text" id="fb-other" class="clean-input" placeholder="ข้อมูลเพิ่มเติมอื่นๆ...">
+                                </div>
+                                
+                                <!-- Captcha Section -->
+                                <div class="field-container" style="margin-bottom:24px; background:#f8fafc; padding:16px; border-radius:12px; border:1px dashed var(--border);">
+                                    <label style="font-weight:600; margin-bottom:8px; display:block;">ยืนยันตัวตน (Captcha) <span style="color:red">*</span></label>
+                                    <p style="font-size:13px; color:var(--text-muted); margin-top:0;">เพื่อป้องกันสแปม กรุณาป้อนตัวเลขที่ปรากฏในช่องด้านล่าง</p>
+                                    <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+                                        <div id="fb-captcha-display" style="font-size:24px; font-weight:bold; letter-spacing:6px; background:#e2e8f0; padding:8px 24px; border-radius:8px; color:var(--text-main); user-select:none; font-family:monospace; text-decoration:line-through;"></div>
+                                        <i class="ph ph-arrows-clockwise" style="cursor:pointer; font-size:28px; color:var(--primary);" onclick="app.feedback.generateCaptcha()" title="เปลี่ยนตัวเลขใหม่"></i>
+                                        <input type="text" id="fb-captcha-input" class="clean-input" required placeholder="ป้อนตัวเลข..." style="max-width:150px; text-align:center; border:2px solid var(--border); border-radius:8px;">
+                                    </div>
+                                </div>
+                                
+                                <div style="text-align:right;">
+                                    <button type="submit" id="fb-submit-btn" class="btn btn-primary" style="padding:12px 32px; font-size:16px;">
+                                        <i class="ph ph-paper-plane-tilt"></i> ส่งข้อเสนอแนะ
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: PROFILE -->
+                <div id="view-profile" class="view-section">
+                    <div class="g-card" style="max-width:500px; margin:40px auto; text-align:center; padding:48px;">
+                        <div style="width:80px; height:80px; background:var(--primary-light); color:var(--primary); font-size:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 24px;"><i class="ph ph-user"></i></div>
+                        <h2 style="margin-bottom:32px;">โปรไฟล์ของคุณ</h2>
+                        <h3 id="profile-name-display" style="color:var(--primary);">...</h3>
+                        <p id="profile-type-display" style="color:var(--text-muted);">...</p>
+                        <div style="margin-top:24px; padding:16px; background:#f0f9ff; border-radius:12px; font-size:14px; color:#333;">
+                            <i class="ph ph-info"></i> ข้อมูลของคุณจะถูกเก็บแยกเป็นส่วนตัว หากต้องการสลับบัญชี กรุณากด "ออกจากระบบ"
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: New Project -->
+    <div id="modal-new-project" class="modal-overlay">
+        <div class="modal-content">
+            <h3 style="margin-top:0;">สร้างชุดข้อมูลใหม่</h3>
+            <input type="text" id="project-name-input" class="clean-input" placeholder="ตั้งชื่อโฟลเดอร์..." style="margin-bottom:32px;">
+            <div style="text-align:right; display:flex; gap:12px; justify-content:flex-end;">
+                <button class="btn btn-secondary" onclick="document.getElementById('modal-new-project').style.display='none'">ยกเลิก</button>
+                <button class="btn btn-primary" onclick="app.projects.create()">สร้างเลย</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Share Config (ใหม่) -->
+    <div id="modal-share-config" class="modal-overlay">
+        <div class="modal-content">
+            <h3 style="margin-top:0; color:var(--primary);"><i class="ph ph-share-network"></i> ตั้งค่าการแชร์ชุดข้อมูล</h3>
+            <p style="color:var(--text-muted); font-size:14px;">สร้างลิงก์สำหรับส่งให้ผู้ร่วมงานเข้าถึงข้อมูล</p>
+            
+            <div style="margin-top:20px; margin-bottom:16px;">
+                <label style="font-weight:600; font-size:14px; display:block; margin-bottom:8px;">1. กำหนดสิทธิ์การเข้าถึง (Access Role)</label>
+                <select id="share-role-select" class="clean-input" style="background:#f8fafc; padding:12px; border-radius:8px;">
+                    <option value="editor">ผู้มีสิทธิ์แก้ไขร่วม (สามารถเพิ่มและแก้ไขข้อมูลได้)</option>
+                    <option value="viewer">ผู้มีสิทธิ์อ่าน (ดูประวัติและโหลดไฟล์ CSV ได้เท่านั้น)</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom:24px;">
+                <label style="font-weight:600; font-size:14px; display:block; margin-bottom:8px;">2. รหัสผ่าน (Passcode)</label>
+                <input type="text" id="share-passcode-input" class="clean-input" style="background:#f8fafc; padding:12px; border-radius:8px;" placeholder="ไม่บังคับ (ปล่อยว่างเพื่อความสะดวก)">
+                <small style="color:#666; display:block; margin-top:4px;">* เพื่อความปลอดภัย หากระบุไว้ ผู้เข้าใช้งานจะต้องกรอกรหัสนี้ก่อน</small>
+            </div>
+
+            <input type="hidden" id="share-project-id">
+
+            <div style="text-align:right; display:flex; gap:12px; justify-content:flex-end; border-top:1px solid var(--border); padding-top:20px;">
+                <button class="btn btn-secondary" onclick="document.getElementById('modal-share-config').style.display='none'">ยกเลิก</button>
+                <button class="btn btn-primary" id="btn-generate-share" onclick="app.projects.generateShareLink()"><i class="ph ph-link"></i> คัดลอกลิงก์แชร์</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Join Prompt (ใหม่) -->
+    <div id="modal-join-prompt" class="modal-overlay">
+        <div class="modal-content" style="text-align:center;">
+            <div style="font-size:48px; color:var(--primary); margin-bottom:16px;"><i class="ph ph-lock-key"></i></div>
+            <h3 style="margin-top:0; color:var(--text-main);">ต้องการรหัสผ่าน</h3>
+            <p style="color:var(--text-muted); font-size:14px; margin-bottom:24px;">ชุดข้อมูลนี้มีการป้องกัน กรุณากรอกรหัสผ่านที่ได้รับจากเจ้าของเพื่อเข้าร่วม</p>
+            
+            <input type="text" id="join-passcode-input" class="clean-input" placeholder="กรอกรหัสผ่านที่นี่..." style="margin-bottom:24px; text-align:center; font-size:18px; background:#f8fafc; border-radius:8px; padding:12px;">
+            
+            <div style="display:flex; gap:12px; justify-content:center;">
+                <button class="btn btn-secondary" onclick="app.projects.cancelJoin()">ยกเลิก</button>
+                <button class="btn btn-primary" onclick="app.projects.verifyJoinPasscode()">ยืนยันเข้าร่วม</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // FIREBASE CONFIG 
+        const firebaseConfig = {
+            apiKey: "AIzaSyAexTmzqrTKTjdL6rYFP1ohFEzyLcNjaW8",
+            authDomain: "data-93210.firebaseapp.com",
+            projectId: "data-93210",
+            storageBucket: "data-93210.firebasestorage.app",
+            messagingSenderId: "773357564114",
+            appId: "1:773357564114:web:3cd16a38b6d95bf6aebd0b",
+            measurementId: "G-H7BB9RFETL"
+        };
+
+        let auth, db, provider;
+        try {
+            if (typeof firebase !== 'undefined') {
+                firebase.initializeApp(firebaseConfig);
+                auth = firebase.auth();
+                db = firebase.firestore();
+                provider = new firebase.auth.GoogleAuthProvider();
+            }
+        } catch(e) { console.error("Firebase init error:", e); }
+
+        const DEFAULT_TEMPLATE = { 
+            "demo": { 
+                "id": "demo", 
+                "name": "แบบสำรวจตัวอย่าง (Demo Survey)", 
+                "sections": [ { "id": "s1", "title": "ส่วนที่ 1: ข้อมูลทั่วไป", "fields": [ {"id":"f_gender", "label":"เพศ", "type":"radio", "col":"gender", "opts":"ชาย=1||หญิง=2||ทางเลือก=3", "required":true}, {"id":"f_age", "label":"อายุ", "type":"number", "col":"age", "min":"1", "max":"100", "required":true} ] } ] 
+            }
+        };
+
+        const app = {
+            user: null, 
+            data: { proj: [], rec: [], temp: {}, feedback: [] },
+            
+            // --- ตัวแปรใหม่สำหรับระบบแชร์ ---
+            currJoinCode: null, 
+            currJoinData: null, 
+            sharedRec: [], 
+            currProjIsShared: null, 
+            unsubscribeShared: null,
+
+            currProj: null,
+            
+            init: () => {
+                const sc = document.getElementById('stars-container');
+                for (let i=0; i<50; i++) { 
+                    const s = document.createElement('div'); 
+                    s.className = 'star'; 
+                    s.style.left = Math.random() * 100 + '%'; 
+                    s.style.top = Math.random() * 100 + '%'; 
+                    s.style.width = Math.random() * 3 + 'px'; 
+                    s.style.height = s.style.width; 
+                    s.style.setProperty('--duration', (Math.random() * 3 + 2) + 's'); 
+                    sc.appendChild(s); 
+                }
+
+                // --- ตรวจสอบว่าเปิดเว็บจากลิงก์แชร์หรือไม่ (?join=...) ---
+                const urlParams = new URLSearchParams(window.location.search);
+                const joinCode = urlParams.get('join');
+                if (joinCode) {
+                    app.currJoinCode = joinCode;
+                    // ลบพารามิเตอร์ออกจาก URL ทันที
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
+
+                const localUser = localStorage.getItem('ros_current_user');
+                if (localUser) {
+                    app.setSession({ uid: localUser, name: localStorage.getItem('ros_current_name') || localUser, type: 'local' });
+                } else if (auth) {
+                    auth.onAuthStateChanged(u => {
+                        if (app.user && u && app.user.uid === u.uid) return;
+                        if (u) { 
+                            app.setSession({ uid: u.uid, name: u.displayName || u.email, type: 'cloud' }); 
+                        } else { 
+                            if (!localStorage.getItem('ros_current_user')) document.getElementById('login-screen').style.display = 'flex'; 
+                        }
+                    });
+                } else {
+                    document.getElementById('login-screen').style.display = 'flex';
+                }
+
+                document.addEventListener('keydown', (e) => {
+                    if (document.getElementById('view-entry').classList.contains('active')) {
+                        if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+                            e.preventDefault();
+                            app.entry.nextStep();
+                        }
+                    }
+                });
+            },
+
+            setSession: async (u) => {
+                app.user = u;
+                document.getElementById('login-screen').style.opacity = 0;
+                setTimeout(() => document.getElementById('login-screen').style.display = 'none', 500);
+                document.getElementById('app-layout').style.display = 'flex';
+                
+                const badge = document.getElementById('user-badge');
+                const dName = document.getElementById('user-display-name');
+                dName.innerText = u.name;
+                
+                if(u.type === 'cloud') {
+                    badge.className = 'status-badge status-cloud';
+                    badge.innerHTML = '<i class="ph ph-cloud-check"></i> <span>' + u.name + '</span>';
+                    document.getElementById('profile-type-display').innerText = 'Cloud Account (Google)';
+                } else {
+                    badge.className = 'status-badge status-local';
+                    badge.innerHTML = '<i class="ph ph-hard-drives"></i> <span>' + u.name + ' (Local)</span>';
+                    document.getElementById('profile-type-display').innerText = 'Local Account (บนเครื่องนี้เท่านั้น)';
+                }
+                document.getElementById('profile-name-display').innerText = u.name;
+
+                await app.loadData();
+                app.nav('projects');
+
+                // --- ถ้ามีรหัสรอเข้าร่วม ให้ดำเนินการทันทีเมื่อล็อกอินเสร็จ ---
+                if (app.currJoinCode) {
+                    if (u.type !== 'cloud') {
+                        alert("โปรเจกต์นี้เป็นการทำงานร่วมกันผ่านระบบ Cloud\nกรุณาออกจากระบบและล็อกอินด้วยบัญชี Google เพื่อเข้าร่วมครับ");
+                        app.currJoinCode = null;
+                    } else {
+                        app.projects.processJoinLink(app.currJoinCode);
+                    }
+                }
+            },
+
+            loginManual: () => {
+                const name = document.getElementById('login-input').value.trim();
+                if (!name) return alert('กรุณากรอกชื่อผู้ใช้งานเพื่อแยกข้อมูล');
+                const uid = 'local_' + name.replace(/[^a-zA-Z0-9]/g, '_'); 
+                localStorage.setItem('ros_current_user', uid); 
+                localStorage.setItem('ros_current_name', name);
+                app.setSession({ uid: uid, name: name, type: 'local' });
+            },
+
+            loginGoogle: () => {
+                if (!auth) return alert('ระบบ Cloud ไม่พร้อมใช้งาน (Offline)');
+                const btn = document.querySelector('.btn-google');
+                const originalContent = btn.innerHTML;
+                btn.innerHTML = '<i class="ph ph-spinner ph-spin" style="font-size:20px;"></i> กำลังเชื่อมต่อ...';
+                
+                auth.signInWithPopup(provider)
+                .then((result) => { 
+                    console.log("Google Login Success"); 
+                })
+                .catch(e => { 
+                    alert(e.message); 
+                    btn.innerHTML = originalContent; 
+                });
+            },
+
+            logout: () => {
+                if(confirm('ยืนยันออกจากระบบ?')) {
+                    if (app.user.type === 'cloud' && auth) {
+                        auth.signOut();
+                    }
+                    localStorage.removeItem('ros_current_user');
+                    localStorage.removeItem('ros_current_name');
+                    location.reload(); 
+                }
+            },
+
+            getKey: (key) => `ros_data_${app.user.uid}_${key}`,
+
+            loadData: async () => {
+                app.data.proj = JSON.parse(localStorage.getItem(app.getKey('proj')) || '[]');
+                app.data.rec = JSON.parse(localStorage.getItem(app.getKey('rec')) || '[]');
+                app.data.temp = JSON.parse(localStorage.getItem(app.getKey('temp')) || JSON.stringify(DEFAULT_TEMPLATE));
+                app.data.feedback = JSON.parse(localStorage.getItem(app.getKey('feedback')) || '[]'); 
+
+                if (app.user.type === 'cloud' && db) {
+                    try {
+                        const docRef = db.collection('users').doc(app.user.uid);
+                        const doc = await docRef.get();
+                        if (doc.exists) {
+                            const d = doc.data();
+                            if(d.proj) app.data.proj = d.proj;
+                            if(d.rec) app.data.rec = d.rec;
+                            if(d.temp) app.data.temp = d.temp;
+                            if(d.feedback) app.data.feedback = d.feedback;
+                            
+                            localStorage.setItem(app.getKey('proj'), JSON.stringify(app.data.proj));
+                            localStorage.setItem(app.getKey('rec'), JSON.stringify(app.data.rec));
+                            localStorage.setItem(app.getKey('temp'), JSON.stringify(app.data.temp));
+                            localStorage.setItem(app.getKey('feedback'), JSON.stringify(app.data.feedback));
+                        } else {
+                            await app.saveData(); 
+                        }
+                    } catch (e) { 
+                        console.warn("เข้าถึง Cloud ไม่ได้ กำลังใช้ข้อมูล Local ภายในเครื่องแทน...", e); 
+                    }
+                }
+            },
+
+            saveData: async () => {
+                localStorage.setItem(app.getKey('proj'), JSON.stringify(app.data.proj));
+                localStorage.setItem(app.getKey('rec'), JSON.stringify(app.data.rec));
+                localStorage.setItem(app.getKey('temp'), JSON.stringify(app.data.temp));
+                localStorage.setItem(app.getKey('feedback'), JSON.stringify(app.data.feedback)); 
+
+                if (app.user.type === 'cloud' && db) {
+                    try {
+                        await db.collection('users').doc(app.user.uid).set({
+                            proj: app.data.proj, 
+                            rec: app.data.rec, 
+                            temp: app.data.temp,
+                            feedback: app.data.feedback,
+                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                        }, { merge: true });
+                    } catch (e) { 
+                        console.warn("Cloud save error (ระบบสำรองข้อมูลไว้ในเครื่องแล้ว)", e); 
+                    }
+                }
+            },
+
+            nav: (v) => {
+                // ยกเลิกการซิงค์ข้อมูลสด ถ้าผู้ใช้ออกจากหน้า Entry
+                if(v !== 'entry' && app.unsubscribeShared) {
+                    app.unsubscribeShared();
+                    app.currProjIsShared = null;
+                }
+
+                document.querySelectorAll('.view-section').forEach(e => e.classList.remove('active')); 
+                document.getElementById('view-'+v).classList.add('active');
+                
+                document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active')); 
+                const n = document.getElementById('nav-'+v); 
+                if(n) n.classList.add('active');
+                
+                if(window.innerWidth <= 768) { 
+                    app.toggleSidebar(); 
+                } 
+                
+                if(v === 'projects') app.projects.render(); 
+                if(v === 'builder') app.builder.render();
+                if(v === 'feedback') app.feedback.generateCaptcha(); 
+            },
+            
+            toggleSidebar: () => { 
+                document.getElementById('sidebar-menu').classList.toggle('active'); 
+                document.getElementById('sidebar-overlay').classList.toggle('active'); 
+            },
+            
+            projects: {
+                render: () => {
+                    const c = document.getElementById('project-list-container'); 
+                    c.innerHTML = '';
+                    
+                    if(!app.data.proj.length) { 
+                        c.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:60px; color:var(--text-muted); background:var(--white); border-radius:16px; border:2px dashed var(--border);"><i class="ph ph-folder-dashed" style="font-size:48px; opacity:0.5; margin-bottom:16px;"></i><br>ยังไม่มีชุดข้อมูล</div>`; 
+                        return; 
+                    }
+                    
+                    app.data.proj.forEach(p => {
+                        const cnt = app.data.rec.filter(r => r.pid === p.id).length;
+                        
+                        // --- UI ป้ายบอกสถานะการแชร์ ---
+                        let roleBadge = '';
+                        if (p.isJoined) {
+                            const roleText = p.accessLevel === 'viewer' ? 'สิทธิ์ดูอย่างเดียว' : 'แก้ไขร่วมกัน';
+                            roleBadge = `<div class="badge-shared joined"><i class="ph ph-users"></i> ${roleText}</div>`;
+                        } else if (p.shareCode) {
+                            roleBadge = `<div class="badge-shared owner"><i class="ph ph-link"></i> เปิดแชร์แล้ว</div>`;
+                        }
+
+                        // --- UI ปุ่มแชร์มุมขวาล่าง (เฉพาะเจ้าของ) ---
+                        const shareBtn = !p.isJoined ? `<button class="btn-share-card" title="แชร์ชุดข้อมูลให้เพื่อน" onclick="event.stopPropagation(); app.projects.openShareModal('${p.id}')"><i class="ph ph-share-network"></i></button>` : '';
+
+                        c.innerHTML += `
+                        <div class="g-card" onclick="app.projects.open('${p.id}')" style="cursor:pointer; padding:24px;">
+                            ${roleBadge}
+                            ${shareBtn}
+                            <button class="btn-delete-proj" title="ลบโฟลเดอร์" onclick="event.stopPropagation(); app.projects.delete('${p.id}')"><i class="ph ph-trash"></i></button>
+                            <div style="display:flex; gap:16px; align-items:center; margin-bottom:16px; margin-top:${p.isJoined || p.shareCode ? '24px' : '0'};">
+                                <div style="width:48px; height:48px; background:var(--primary-light); border-radius:12px; display:flex; align-items:center; justify-content:center; color:var(--primary);"><i class="ph ph-folder" style="font-size:24px;"></i></div>
+                                <div><h3 style="margin:0; font-size:16px;">${p.name}</h3><div style="font-size:12px; color:var(--text-muted);">${new Date(p.created).toLocaleDateString()}</div></div>
+                            </div>
+                            <div style="border-top:1px solid var(--bg-body); padding-top:16px; font-size:13px; font-weight:600; color:var(--text-muted);">
+                                ${p.isJoined ? '<span style="color:var(--success);"><i class="ph ph-cloud-check"></i> ซิงค์ออนไลน์</span>' : cnt + ' รายการในเครื่อง'}
+                            </div>
+                        </div>`;
+                    });
+                },
+                open: (pid) => { 
+                    app.currProj = pid; 
+                    const p = app.data.proj.find(x => x.id === pid);
+                    
+                    app.currProjIsShared = p.shareCode || null;
+                    document.getElementById('entry-project-title').innerText = p.name; 
+
+                    // --- การจัดการ UI สิทธิ์ (Viewer vs Editor) ---
+                    const formPanel = document.getElementById('entry-form-panel');
+                    const entryGrid = document.getElementById('entry-main-grid');
+                    const badge = document.getElementById('collab-badge');
+
+                    if (p.isJoined && p.accessLevel === 'viewer') {
+                        // โหมด Viewer: ซ่อนฟอร์ม, โชว์เฉพาะ History เต็มจอ
+                        formPanel.style.display = 'none';
+                        entryGrid.classList.add('viewer-mode');
+                        badge.style.display = 'inline-flex';
+                        badge.innerHTML = '<i class="ph ph-eye"></i> โหมดอ่านอย่างเดียว';
+                        badge.style.background = '#fef3c7'; badge.style.color = '#b45309';
+                    } else {
+                        // โหมด Editor/Owner: กรอกฟอร์มได้ตามปกติ
+                        formPanel.style.display = 'flex';
+                        entryGrid.classList.remove('viewer-mode');
+                        if (p.isJoined || p.shareCode) {
+                            badge.style.display = 'inline-flex';
+                            badge.innerHTML = '<i class="ph ph-arrows-clockwise ph-spin"></i> ซิงค์ข้อมูลอัตโนมัติ';
+                            badge.style.background = '#dcfce7'; badge.style.color = '#14532d';
+                        } else {
+                            badge.style.display = 'none';
+                        }
+                    }
+
+                    // --- การรับข้อมูล Real-time (Firebase Listener) ---
+                    if (app.currProjIsShared && db) {
+                        if(app.unsubscribeShared) app.unsubscribeShared();
+                        
+                        app.unsubscribeShared = db.collection('shared_projects').doc(app.currProjIsShared).collection('records')
+                            .onSnapshot(snapshot => {
+                                const recs = [];
+                                snapshot.forEach(doc => recs.push(doc.data()));
+                                app.sharedRec = recs; // เก็บไว้ในตัวแปรชั่วคราว
+                                // อัปเดตตารางให้ใหม่ทันที
+                                if(document.getElementById('view-entry').classList.contains('active')) {
+                                    app.entry.renderHistory();
+                                }
+                            });
+                    }
+
+                    app.nav('entry'); 
+                    app.entry.init(); 
+                },
+                create: () => {
+                    const n = document.getElementById('project-name-input').value.trim(); 
+                    if(!n) return;
+                    app.data.proj.push({ id: 'p'+Date.now(), name: n, created: new Date().toISOString() });
+                    app.saveData(); 
+                    document.getElementById('modal-new-project').style.display = 'none'; 
+                    app.projects.render();
+                },
+                delete: (pid) => {
+                    const p = app.data.proj.find(x => x.id === pid);
+                    const msg = p.isJoined ? 'คุณต้องการออกจากโปรเจกต์ที่เข้าร่วมมานี้ใช่หรือไม่?' : 'ยืนยันลบโฟลเดอร์นี้? ข้อมูลในเครื่องคุณจะหายไปถาวร';
+                    
+                    if(confirm(msg)) {
+                        app.data.proj = app.data.proj.filter(proj => proj.id !== pid);
+                        if (!p.isJoined) {
+                            app.data.rec = app.data.rec.filter(r => r.pid !== pid);
+                        }
+                        app.saveData(); 
+                        app.projects.render();
+                    }
+                },
+                
+                // --------------------------------------------------------
+                // ฟังก์ชันใหม่: ระบบแชร์ข้อมูล
+                // --------------------------------------------------------
+                openShareModal: (pid) => {
+                    if (!app.user || app.user.type !== 'cloud' || !db) return alert("ฟังก์ชันแชร์ต้องล็อกอินด้วย Google ก่อนครับ");
+                    
+                    const p = app.data.proj.find(x => x.id === pid);
+                    
+                    // หากเคยแชร์แล้ว ไม่ต้องสร้างใหม่ ให้ก็อปลิงก์เดิมไปเลย
+                    if (p.shareCode) {
+                        const link = window.location.origin + window.location.pathname + '?join=' + p.shareCode;
+                        alert("โฟลเดอร์นี้ถูกเปิดแชร์แล้ว!\nคัดลอกลิงก์ด้านล่างเพื่อส่งให้เพื่อน:\n\n" + link);
+                        return;
+                    }
+
+                    document.getElementById('share-project-id').value = pid;
+                    document.getElementById('share-passcode-input').value = '';
+                    document.getElementById('modal-share-config').style.display = 'flex';
+                },
+                generateShareLink: async () => {
+                    const pid = document.getElementById('share-project-id').value;
+                    const role = document.getElementById('share-role-select').value;
+                    const passcode = document.getElementById('share-passcode-input').value.trim();
+                    const btn = document.getElementById('btn-generate-share');
+                    
+                    btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> กำลังสร้างลิงก์...';
+                    btn.disabled = true;
+
+                    try {
+                        const p = app.data.proj.find(x => x.id === pid);
+                        const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+                        
+                        // 1. สร้างคลังข้อมูลบน Cloud สำหรับโฟลเดอร์นี้
+                        await db.collection('shared_projects').doc(code).set({
+                            pid: p.id,
+                            name: p.name,
+                            ownerUid: app.user.uid,
+                            accessLevel: role,
+                            passcode: passcode || null, 
+                            templates: app.data.temp // แนบโครงสร้างแบบสอบถามไปด้วย เพื่อให้เพื่อนใช้ได้เลย
+                        });
+
+                        // 2. ดันข้อมูล (History) เดิมที่อยู่ในเครื่องเรา ขึ้นไปอัปเดตบน Cloud
+                        const existingRecords = app.data.rec.filter(r => r.pid === pid);
+                        if (existingRecords.length > 0) {
+                            const batch = db.batch();
+                            existingRecords.forEach(r => {
+                                const ref = db.collection('shared_projects').doc(code).collection('records').doc(r.id);
+                                batch.set(ref, r);
+                            });
+                            await batch.commit();
+                        }
+
+                        // 3. เซฟว่าโปรเจกต์นี้เปิดแชร์แล้ว
+                        p.shareCode = code; 
+                        app.saveData(); 
+                        
+                        // 4. สร้างลิงก์และแจ้งให้ผู้ใช้ทราบ
+                        const link = window.location.origin + window.location.pathname + '?join=' + code;
+                        
+                        const tempInput = document.createElement("input");
+                        tempInput.value = link;
+                        document.body.appendChild(tempInput);
+                        tempInput.select();
+                        document.execCommand("copy");
+                        document.body.removeChild(tempInput);
+                        
+                        let msg = `🎉 สร้างลิงก์แชร์สำเร็จ!\n(ระบบได้คัดลอกลิงก์ให้แล้ว คุณสามารถกดวางเพื่อส่งต่อได้เลย)\n\n`;
+                        msg += `สิทธิ์: ${role === 'viewer' ? 'ดูได้อย่างเดียว' : 'แก้ไขและเพิ่มข้อมูลได้'}\n`;
+                        if(passcode) msg += `รหัสผ่านที่ต้องใช้: ${passcode}\n`;
+                        msg += `\nลิงก์: ${link}`;
+                        
+                        alert(msg);
+                        
+                        document.getElementById('modal-share-config').style.display = 'none';
+                        app.projects.render();
+                    } catch (e) {
+                        alert("เกิดข้อผิดพลาดในการสร้างลิงก์ ระบบคลาวด์อาจมีปัญหา");
+                    }
+                    btn.innerHTML = '<i class="ph ph-link"></i> คัดลอกลิงก์แชร์';
+                    btn.disabled = false;
+                },
+
+                // --------------------------------------------------------
+                // ฟังก์ชันใหม่: การเข้าร่วมด้วยลิงก์/รหัส
+                // --------------------------------------------------------
+                join: () => {
+                    // สำหรับปุ่มกดเข้าร่วมด้วยรหัสแบบ Manual
+                    const code = prompt("กรุณากรอกรหัสแชร์ 6 หลักที่ได้รับจากเพื่อน:");
+                    if (code) app.projects.processJoinLink(code.toUpperCase().trim());
+                },
+                processJoinLink: async (code) => {
+                    if (!db) return;
+                    app.currJoinCode = null; 
+
+                    if(app.data.proj.find(p => p.shareCode === code)) {
+                        alert("คุณอยู่ในโปรเจกต์นี้เรียบร้อยแล้ว ไม่จำเป็นต้องเข้าร่วมซ้ำครับ");
+                        return;
+                    }
+
+                    try {
+                        const doc = await db.collection('shared_projects').doc(code).get();
+                        if(!doc.exists) {
+                            alert("ลิงก์แชร์ไม่ถูกต้อง หรือเจ้าของได้ลบการแชร์นี้ไปแล้ว");
+                            return;
+                        }
+
+                        app.currJoinData = doc.data();
+                        app.currJoinData.shareCode = code;
+
+                        // ถ้าระบบมีรหัสผ่าน ให้เด้ง Modal ถามรหัสผ่านก่อน
+                        if (app.currJoinData.passcode) {
+                            document.getElementById('modal-join-prompt').style.display = 'flex';
+                        } else {
+                            app.projects.finalizeJoin();
+                        }
+                    } catch (e) {
+                        alert("เกิดข้อผิดพลาดในการเชื่อมต่อข้อมูลลิงก์ กรุณาลองใหม่");
+                    }
+                },
+                verifyJoinPasscode: () => {
+                    const inputPass = document.getElementById('join-passcode-input').value.trim();
+                    if (inputPass === app.currJoinData.passcode) {
+                        app.projects.finalizeJoin();
+                    } else {
+                        alert("รหัสผ่านไม่ถูกต้อง กรุณาลองอีกครั้งครับ");
+                    }
+                },
+                cancelJoin: () => {
+                    document.getElementById('modal-join-prompt').style.display = 'none';
+                    document.getElementById('join-passcode-input').value = '';
+                    app.currJoinData = null;
+                },
+                finalizeJoin: () => {
+                    const data = app.currJoinData;
+                    
+                    // ดึง Template ของเจ้าของมาติดตั้งลงเครื่องตัวเอง เพื่อให้ใช้โครงสร้างเดียวกัน
+                    if (data.templates) {
+                        app.data.temp = { ...app.data.temp, ...data.templates };
+                    }
+                    
+                    // เพิ่มโปรเจกต์ลงหน้ารวมโฟลเดอร์ของเรา
+                    app.data.proj.push({
+                        id: data.pid,
+                        name: data.name, 
+                        created: new Date().toISOString(),
+                        isJoined: true, // ระบุว่าเป็นโฟลเดอร์ที่เราขอเข้าร่วม
+                        accessLevel: data.accessLevel, 
+                        shareCode: data.shareCode
+                    });
+                    
+                    app.saveData();
+                    document.getElementById('modal-join-prompt').style.display = 'none';
+                    document.getElementById('join-passcode-input').value = '';
+                    app.currJoinData = null;
+                    
+                    alert(`เข้าร่วมชุดข้อมูล "${data.name}" สำเร็จ!\nสิทธิ์ของคุณ: ${data.accessLevel === 'viewer' ? 'ดูได้อย่างเดียว' : 'แก้ไขและเพิ่มข้อมูลร่วมกัน'}`);
+                    app.projects.render();
+                }
+            },
+            
+            builder: {
+                currentId: null,
+                render: () => { 
+                    const s = document.getElementById('builder-load-select'); 
+                    s.innerHTML = '<option value="">-- สร้างใหม่ --</option>';
+                    Object.values(app.data.temp).forEach(t => {
+                        s.innerHTML += `<option value="${t.id}">${t.name}</option>`;
+                    });
+                    app.builder.reset();
+                },
+                reset: () => { 
+                    app.builder.currentId = null; 
+                    document.getElementById('b-form-name').value = ''; 
+                    document.getElementById('builder-sections-list').innerHTML = ''; 
+                    app.builder.addSection(); 
+                },
+                loadSelected: () => {
+                    const tid = document.getElementById('builder-load-select').value; 
+                    if(!tid) return app.builder.reset();
+                    const t = app.data.temp[tid]; 
+                    app.builder.currentId = tid; 
+                    document.getElementById('b-form-name').value = t.name;
+                    document.getElementById('builder-sections-list').innerHTML = ''; 
+                    
+                    if(t.sections) {
+                        t.sections.forEach(s => { 
+                            const sid = app.builder.addSection({title: s.title}); 
+                            if(s.fields) {
+                                s.fields.forEach(f => app.builder.addField(sid, f)); 
+                            }
+                        });
+                    }
+                },
+                addSection: (d = null) => {
+                    const id = 's' + Date.now() + Math.floor(Math.random() * 1000);
+                    const title = d ? d.title : '';
+                    const h = `
+                        <div class="builder-section" id="${id}">
+                            <div class="sec-header">
+                                <span style="cursor:move;">⠿</span>
+                                <input type="text" class="sec-title-input" value="${title}" placeholder="ชื่อส่วน (Section)">
+                                <button class="btn-del-sec" onclick="document.getElementById('${id}').remove()">ลบ</button>
+                            </div>
+                            <div class="sec-fields-container"></div>
+                            <button class="btn-add-q" onclick="app.builder.addField('${id}')">+ เพิ่มคำถาม</button>
+                        </div>
+                    `;
+                    document.getElementById('builder-sections-list').insertAdjacentHTML('beforeend', h); 
+                    return id;
+                },
+                addField: (sid, d = null) => {
+                    const fid = d ? d.id : 'f' + Math.random().toString(36).substr(2, 6);
+                    const h = `
+                        <div class="builder-field" id="${fid}">
+                            <div style="text-align:right;"><i class="ph ph-x" onclick="document.getElementById('${fid}').remove()" style="cursor:pointer;"></i></div>
+                            <div class="field-row">
+                                <input class="f-input b-label" placeholder="คำถาม" style="flex:2">
+                                <select class="f-select b-type" onchange="app.builder.toggle(this)">
+                                    <option value="text">ข้อความ</option>
+                                    <option value="number">ตัวเลข</option>
+                                    <option value="radio">ตัวเลือก</option>
+                                    <option value="scale">สเกล</option>
+                                </select>
+                            </div>
+                            <div class="field-row"><input class="f-input b-col" placeholder="ตัวแปร (Eng เช่น V1)"></div>
+                            
+                            <div class="b-opts-wrapper" style="display:none;">
+                                <label style="font-size:12px; color:#666;">ตัวเลือก (ซ้าย = ข้อความ | ขวา = ค่าที่บันทึก)</label>
+                                <div class="b-opts-list"></div>
+                                <button type="button" class="btn-small" onclick="app.builder.addOptionRow(this)">+ เพิ่มตัวเลือก</button>
+                            </div>
+
+                            <div class="b-num" style="display:none; gap:10px; margin-bottom:10px;">
+                                <input type="number" class="f-input b-min" placeholder="Min" step="any"> 
+                                <input type="number" class="f-input b-max" placeholder="Max" step="any">
+                            </div>
+                            
+                            <div class="b-scale scale-config">
+                                <div class="scale-config-row">
+                                    <span>ช่วงข้อมูล:</span>
+                                    <input type="number" class="f-input b-scale-min" style="width:80px;" value="1" placeholder="Min">
+                                    <span>ถึง</span>
+                                    <input type="number" class="f-input b-scale-max" style="width:80px;" value="5" placeholder="Max">
+                                </div>
+                                <div style="display:grid; gap:8px;">
+                                    <input class="f-input b-scale-min-label" placeholder="ป้ายกำกับ (น้อย/ต่ำสุด)">
+                                    <input class="f-input b-scale-mid-label" placeholder="ป้ายกำกับ (ปานกลาง)">
+                                    <input class="f-input b-scale-max-label" placeholder="ป้ายกำกับ (มาก/สูงสุด)">
+                                </div>
+                            </div>
+                            
+                            <label style="font-size:13px;"><input type="checkbox" class="b-req"> จำเป็น</label>
+                        </div>
+                    `;
+                    
+                    document.querySelector(`#${sid} .sec-fields-container`).insertAdjacentHTML('beforeend', h);
+                    
+                    const el = document.getElementById(fid);
+                    if(d) { 
+                        el.querySelector('.b-label').value = d.label; 
+                        el.querySelector('.b-type').value = d.type; 
+                        el.querySelector('.b-col').value = d.col || ''; 
+                        el.querySelector('.b-req').checked = d.required; 
+                        
+                        if (d.type === 'radio') {
+                            if (d.opts) {
+                                let optDelimiter = d.opts.includes('||') ? '||' : ',';
+                                d.opts.split(optDelimiter).forEach(opt => {
+                                    const parts = opt.split('=');
+                                    const lbl = parts[0].trim();
+                                    const val = parts.length > 1 ? parts[1].trim() : lbl;
+                                    app.builder.addOptionRow(el.querySelector('.b-opts-wrapper button'), lbl, val);
+                                });
+                            } else {
+                                app.builder.addOptionRow(el.querySelector('.b-opts-wrapper button'));
+                            }
+                        }
+                        
+                        if(d.type === 'number') {
+                            el.querySelector('.b-min').value = d.min;
+                            el.querySelector('.b-max').value = d.max;
+                        } 
+                        if(d.type === 'scale') {
+                            el.querySelector('.b-scale-min').value = d.min; 
+                            el.querySelector('.b-scale-max').value = d.max;
+                            el.querySelector('.b-scale-min-label').value = d.minLabel || '';
+                            el.querySelector('.b-scale-mid-label').value = d.midLabel || '';
+                            el.querySelector('.b-scale-max-label').value = d.maxLabel || '';
+                        } 
+                        app.builder.toggle(el.querySelector('.b-type')); 
+                    } else {
+                        app.builder.addOptionRow(el.querySelector('.b-opts-wrapper button'));
+                    }
+                },
+                addOptionRow: (btn, lbl='', val='') => {
+                    const container = btn.previousElementSibling;
+                    const rowHtml = `
+                        <div class="b-opt-row">
+                            <input type="text" class="f-input opt-label" placeholder="ข้อความ (เช่น ชาย)" value="${lbl}" style="flex:2;">
+                            <input type="text" class="f-input opt-val" placeholder="ค่าที่บันทึก (เช่น 1)" value="${val}" style="flex:1;">
+                            <i class="ph ph-trash" onclick="this.parentElement.remove()" style="cursor:pointer; color:var(--danger);"></i>
+                        </div>
+                    `;
+                    container.insertAdjacentHTML('beforeend', rowHtml);
+                },
+                toggle: (el) => { 
+                    const p = el.closest('.builder-field'); 
+                    const v = el.value; 
+                    p.querySelector('.b-opts-wrapper').style.display = v === 'radio' ? 'block' : 'none'; 
+                    p.querySelector('.b-num').style.display = v === 'number' ? 'flex' : 'none'; 
+                    p.querySelector('.b-scale').style.display = v === 'scale' ? 'block' : 'none'; 
+                },
+                save: () => {
+                    const name = document.getElementById('b-form-name').value; 
+                    if (!name) return alert('กรุณาระบุชื่อฟอร์ม');
+                    
+                    const secs = []; 
+                    document.querySelectorAll('.builder-section').forEach(s => { 
+                        const f = []; 
+                        s.querySelectorAll('.builder-field').forEach(e => { 
+                            let optsStr = "";
+                            if (e.querySelector('.b-type').value === 'radio') {
+                                const rows = e.querySelectorAll('.b-opt-row');
+                                const optsArr = [];
+                                rows.forEach(r => {
+                                    const l = r.querySelector('.opt-label').value.trim();
+                                    const v = r.querySelector('.opt-val').value.trim();
+                                    if(l) optsArr.push(`${l}=${v||l}`);
+                                });
+                                optsStr = optsArr.join('||');
+                            }
+
+                            f.push({
+                                id: e.id, 
+                                label: e.querySelector('.b-label').value, 
+                                type: e.querySelector('.b-type').value, 
+                                col: e.querySelector('.b-col').value, 
+                                opts: optsStr, 
+                                min: e.querySelector('.b-min').value || e.querySelector('.b-scale-min').value, 
+                                max: e.querySelector('.b-max').value || e.querySelector('.b-scale-max').value, 
+                                minLabel: e.querySelector('.b-scale-min-label').value, 
+                                midLabel: e.querySelector('.b-scale-mid-label').value, 
+                                maxLabel: e.querySelector('.b-scale-max-label').value, 
+                                required: e.querySelector('.b-req').checked
+                            }); 
+                        }); 
+                        secs.push({
+                            id: s.id, 
+                            title: s.querySelector('.sec-title-input').value, 
+                            fields: f
+                        }); 
+                    });
+                    
+                    const tid = app.builder.currentId || 't' + Date.now(); 
+                    app.data.temp[tid] = { id: tid, name: name, sections: secs }; 
+                    app.saveData(); 
+                    alert('บันทึก Template เรียบร้อยแล้ว'); 
+                    app.nav('projects');
+                }
+            },
+            
+            entry: {
+                currentStep: 0,
+                totalSteps: 0,
+                fieldIds: [],
+                allFieldsData: [], 
+                tempData: {},
+                activeMissingFieldId: null,
+
+                init: () => { 
+                    const s = document.getElementById('template-select'); 
+                    s.innerHTML = '<option value="">-- เลือก --</option>'; 
+                    Object.values(app.data.temp).forEach(t => {
+                        s.innerHTML += `<option value="${t.id}">${t.name}</option>`;
+                    }); 
+                    app.entry.renderHistory(); 
+                    app.entry.cancelEdit(); 
+                },
+                
+                loadFields: () => {
+                    const tid = document.getElementById('template-select').value;
+                    const previewContainer = document.getElementById('entry-preview-container');
+                    const stepsContainer = document.getElementById('entry-steps-container');
+                    const controls = document.getElementById('step-controls');
+                    
+                    previewContainer.innerHTML = '';
+                    stepsContainer.innerHTML = '';
+                    controls.style.display = 'none';
+                    app.entry.currentStep = 0;
+                    app.entry.fieldIds = [];
+                    app.entry.allFieldsData = [];
+                    app.entry.tempData = {};
+                    
+                    const t = app.data.temp[tid];
+                    if(!t) { 
+                        previewContainer.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding-top:40px;">กรุณาเลือก Template เพื่อเริ่มกรอกข้อมูล</div>';
+                        return; 
+                    }
+
+                    let previewHtml = `
+                        <div style="text-align:center; margin-bottom:32px;">
+                            <h2 style="margin:0 0 8px 0; color:var(--primary);">${t.name}</h2>
+                            <p style="margin:0; color:var(--text-muted);">ตัวอย่างหน้าแบบสอบถาม (Preview)</p>
+                            <button class="btn btn-primary" onclick="app.entry.startEntry()" style="margin-top:16px; padding:12px 32px; font-size:16px; box-shadow:0 4px 15px rgba(101,85,143,0.3); display:inline-flex;">
+                                <i class="ph ph-play-circle" style="font-size:20px;"></i> เริ่มกรอกข้อมูล (Start)
+                            </button>
+                        </div>
+                        <div style="background:white; padding:32px; border-radius:16px; border:1px solid var(--border); box-shadow:0 4px 12px rgba(0,0,0,0.05); text-align:left;">`;
+
+                    const sections = t.sections || [{title: "คำถามทั่วไป", fields: t.fields || []}];
+
+                    sections.forEach(sec => {
+                        previewHtml += `<h3 style="color:var(--primary); border-bottom:2px solid var(--primary-light); padding-bottom:8px; margin-top:24px;">${sec.title}</h3>`;
+                        sec.fields.forEach((f) => {
+                            app.entry.allFieldsData.push(f);
+                            app.entry.fieldIds.push(f.id);
+                            
+                            let inputPreview = '';
+                            if(f.type === 'radio') {
+                                inputPreview = `<div style="display:flex; flex-direction:column; gap:8px;">`;
+                                let optDelimiter = f.opts.includes('||') ? '||' : ',';
+                                f.opts.split(optDelimiter).forEach(o => {
+                                    const label = o.split('=')[0].trim(); 
+                                    inputPreview += `<label style="display:flex; align-items:center; gap:8px; color:var(--text-main);"><input type="radio" disabled> ${label}</label>`;
+                                });
+                                inputPreview += `</div>`;
+                            } else if(f.type === 'scale') {
+                                const min = parseInt(f.min)||1;
+                                const max = parseInt(f.max)||5;
+                                let options = '';
+                                for(let i=min; i<=max; i++) {
+                                    options += `<div style="display:flex; flex-direction:column; align-items:center; gap:4px;"><input type="radio" disabled><span style="font-size:12px;">${i}</span></div>`;
+                                }
+                                inputPreview += `
+                                    <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+                                        <span style="font-size:13px; color:var(--text-muted);">${f.minLabel||''}</span>
+                                        <div style="display:flex; gap:16px;">${options}</div>
+                                        <span style="font-size:13px; color:var(--text-muted);">${f.maxLabel||''}</span>
+                                    </div>`;
+                            } else {
+                                inputPreview += `<input type="${f.type}" class="clean-input" placeholder="คำตอบ..." disabled style="background:transparent;">`;
+                            }
+
+                            previewHtml += `
+                                <div style="margin-bottom:24px;">
+                                    <div style="font-weight:600; margin-bottom:8px; font-size:16px;">${f.label} ${f.required?'<span style="color:red">*</span>':''}</div>
+                                    <div style="padding-left:8px;">${inputPreview}</div>
+                                </div>
+                            `;
+                        });
+                    });
+
+                    previewHtml += `</div>
+                    <div style="text-align:center; margin-top:24px; margin-bottom:40px;">
+                        <button class="btn btn-primary" onclick="app.entry.startEntry()" style="padding:12px 32px; font-size:16px; box-shadow:0 4px 15px rgba(101,85,143,0.3);">
+                            <i class="ph ph-play-circle" style="font-size:20px;"></i> เริ่มกรอกข้อมูล (Start)
+                        </button>
+                    </div>`;
+
+                    previewContainer.innerHTML = previewHtml;
+                    previewContainer.classList.add('active');
+                    stepsContainer.classList.remove('active');
+
+                    app.entry.totalSteps = app.entry.allFieldsData.length;
+                    
+                    app.entry.allFieldsData.forEach((f, index) => {
+                        let inputHtml = '';
+                        
+                        if (f.type === 'radio') {
+                            let optDelimiter = f.opts.includes('||') ? '||' : ',';
+                            const opts = f.opts.split(optDelimiter).map(o=>o.trim());
+                            inputHtml = `<div class="step-radio-group">`;
+                            opts.forEach(o => {
+                                const parts = o.split('=');
+                                const label = parts[0].trim();
+                                const val = parts.length > 1 ? parts[1].trim() : label;
+                                
+                                inputHtml += `
+                                <label class="step-radio-opt" onclick="app.entry.selectRadio(this, '${f.id}')">
+                                    <input type="radio" name="${f.id}" value="${val}">
+                                    <span style="font-size:18px;">${label}</span>
+                                </label>`;
+                            });
+                            inputHtml += `</div>`;
+                        } else if (f.type === 'scale') {
+                            const min = parseInt(f.min) || 1; 
+                            const max = parseInt(f.max) || 5; 
+                            let options = '';
+                            for(let i=min; i<=max; i++) { 
+                                options += `
+                                <label class="step-radio-opt" style="flex:1; justify-content:center; flex-direction:column; gap:8px;" onclick="app.entry.selectRadio(this, '${f.id}')">
+                                    <span style="font-size:24px; font-weight:bold;">${i}</span>
+                                    <input type="radio" name="${f.id}" value="${i}">
+                                </label>`; 
+                            }
+                            inputHtml = `
+                                <div style="display:flex; justify-content:space-between; margin-bottom:16px; font-weight:600; color:var(--primary);">
+                                    <span>${f.minLabel||''}</span>
+                                    <span>${f.midLabel||''}</span>
+                                    <span>${f.maxLabel||''}</span>
+                                </div>
+                                <div style="display:flex; gap:12px;">${options}</div>
+                            `;
+                        } else {
+                            inputHtml = `<input type="${f.type}" id="input-${f.id}" name="${f.id}" class="step-input-large" placeholder="พิมพ์คำตอบ..." autocomplete="off" oninput="app.entry.validateField(this, ${index})">`;
+                            inputHtml += `<div id="error-${f.id}" class="step-error-msg"></div>`;
+                        }
+
+                        stepsContainer.innerHTML += `
+                            <div class="step-item" id="step-${index}">
+                                <div class="step-question">
+                                    <span style="color:var(--text-muted); font-size:16px;">ข้อ ${index + 1}</span><br>
+                                    ${f.label} ${f.required ? '<span style="color:red">*</span>' : ''}
+                                </div>
+                                <div class="step-input-area">${inputHtml}</div>
+                            </div>
+                        `;
+                    });
+
+                    stepsContainer.innerHTML += `
+                        <div class="step-item" id="step-${app.entry.totalSteps}">
+                            <div style="text-align:center; padding:40px;">
+                                <div style="font-size:64px; color:var(--success); margin-bottom:16px;"><i class="ph ph-check-circle"></i></div>
+                                <h2>กรอกข้อมูลครบถ้วนแล้ว</h2>
+                                <p>กดปุ่ม "บันทึกข้อมูล" เพื่อยืนยัน</p>
+                                <button type="button" class="btn btn-primary" style="font-size:18px; padding:12px 32px;" onclick="app.entry.saveFinal()">บันทึกข้อมูล</button>
+                            </div>
+                        </div>
+                    `;
+                },
+
+                validateField: (el, index) => {
+                    const f = app.entry.allFieldsData[index];
+                    const errEl = document.getElementById(`error-${f.id}`);
+                    let val = el.value.trim();
+                    let isValid = true;
+                    let msg = "";
+
+                    if (f.type === 'number' && val !== "") {
+                        const num = parseFloat(val);
+                        const min = parseFloat(f.min);
+                        const max = parseFloat(f.max);
+
+                        if (isNaN(num)) {
+                            isValid = false; 
+                            msg = "กรุณากรอกเป็นตัวเลขเท่านั้น";
+                        } else if (!isNaN(min) && num < min) {
+                            isValid = false; 
+                            msg = `ค่าต้องไม่ต่ำกว่า ${min}`;
+                        } else if (!isNaN(max) && num > max) {
+                            isValid = false; 
+                            msg = `ค่าต้องไม่เกิน ${max}`;
+                        }
+                    }
+
+                    if (!isValid) {
+                        el.classList.add('input-error');
+                        errEl.innerText = msg;
+                        errEl.style.display = 'block';
+                        return false;
+                    } else {
+                        el.classList.remove('input-error');
+                        errEl.style.display = 'none';
+                        return true;
+                    }
+                },
+
+                startEntry: () => {
+                    document.getElementById('entry-preview-container').classList.remove('active');
+                    document.getElementById('entry-steps-container').classList.add('active');
+                    document.getElementById('step-controls').style.display = 'flex';
+                    app.entry.showStep(0);
+                },
+
+                selectRadio: (el, name) => {
+                    document.getElementsByName(name).forEach(r => r.parentElement.classList.remove('selected'));
+                    el.classList.add('selected');
+                    el.querySelector('input').checked = true;
+                },
+
+                showStep: (idx) => {
+                    document.querySelectorAll('.step-item').forEach(el => el.classList.remove('active'));
+                    const currentEl = document.getElementById(`step-${idx}`);
+                    if(currentEl) {
+                        currentEl.classList.add('active');
+                        const input = currentEl.querySelector('input[type="text"], input[type="number"]');
+                        if(input) setTimeout(() => input.focus(), 100);
+                    }
+
+                    const txt = idx < app.entry.totalSteps ? `ข้อ ${idx + 1} / ${app.entry.totalSteps}` : 'ตรวจสอบบันทึก';
+                    document.getElementById('step-progress-text').innerText = txt;
+                    
+                    const btnPrev = document.getElementById('btn-step-prev');
+                    if(btnPrev) btnPrev.style.visibility = idx === 0 ? 'hidden' : 'visible';
+                    
+                    const btnNext = document.getElementById('btn-step-next');
+                    if(btnNext) btnNext.style.display = idx >= app.entry.totalSteps ? 'none' : 'flex';
+                },
+
+                nextStep: () => {
+                    if (app.entry.currentStep >= app.entry.totalSteps) return;
+
+                    const index = app.entry.currentStep;
+                    const f = app.entry.allFieldsData[index];
+                    const stepEl = document.getElementById(`step-${index}`);
+                    
+                    let val = '';
+                    const radio = stepEl.querySelector(`input[name="${f.id}"]:checked`);
+                    const input = stepEl.querySelector(`input[name="${f.id}"]:not([type="radio"])`);
+                    
+                    if (radio) {
+                        val = radio.value;
+                    } else if (input) {
+                        if (!app.entry.validateField(input, index)) {
+                            input.classList.add('input-error');
+                            return; 
+                        }
+                        val = input.value.trim();
+                    }
+
+                    if (!val && f.required) {
+                        app.entry.activeMissingFieldId = f.id;
+                        document.getElementById('step-missing-msg').innerText = `"${f.label}" ยังไม่ได้ตอบ`;
+                        document.getElementById('missing-custom-input').value = '-99';
+                        document.getElementById('modal-step-missing').style.display = 'flex';
+                        return;
+                    }
+
+                    app.entry.tempData[f.id] = val;
+                    app.entry.currentStep++;
+                    app.entry.showStep(app.entry.currentStep);
+                },
+
+                prevStep: () => {
+                    if(app.entry.currentStep > 0) {
+                        app.entry.currentStep--;
+                        app.entry.showStep(app.entry.currentStep);
+                    }
+                },
+
+                confirmSkip: (action) => {
+                    const fid = app.entry.activeMissingFieldId;
+                    document.getElementById('modal-step-missing').style.display = 'none';
+                    
+                    if(action === 'back') {
+                        const input = document.getElementById(`step-${app.entry.currentStep}`).querySelector('input');
+                        if(input) input.focus();
+                        return;
+                    }
+
+                    let val = '';
+                    if(action === 'refused') val = '-99'; 
+                    if(action === 'custom') {
+                        val = document.getElementById('missing-custom-input').value;
+                    }
+
+                    app.entry.tempData[fid] = val;
+                    const input = document.getElementById(`input-${fid}`);
+                    if(input && (action === 'refused' || action === 'custom')) input.value = val; 
+
+                    app.entry.currentStep++;
+                    app.entry.showStep(app.entry.currentStep);
+                },
+
+                saveFinal: () => {
+                    const tid = document.getElementById('template-select').value;
+                    const eid = document.getElementById('edit-id').value;
+                    
+                    const newRec = {
+                        id: eid || 'r'+Date.now(), 
+                        pid: app.currProj, 
+                        tid: tid, 
+                        data: app.entry.tempData, 
+                        created: new Date().toISOString()
+                    };
+
+                    if(eid) newRec.updated = new Date().toISOString();
+
+                    // ถ้าระบุว่าเป็นโปรเจกต์ที่มีการแชร์ ให้เซฟขึ้น Cloud
+                    if (app.currProjIsShared && db) {
+                        db.collection('shared_projects').doc(app.currProjIsShared).collection('records').doc(newRec.id).set(newRec)
+                        .then(() => {
+                            if(eid) { app.entry.cancelEdit(); }
+                            else { document.getElementById('modal-save-success').style.display = 'flex'; }
+                        })
+                        .catch(err => {
+                            alert("การบันทึกข้อมูลแบบเรียลไทม์ล้มเหลว (กรุณาเช็คอินเทอร์เน็ต)");
+                        });
+                    } else {
+                        // โฟลเดอร์ส่วนตัว เซฟลงเครื่อง
+                        if(eid){ 
+                            const i = app.data.rec.findIndex(r => r.id === eid); 
+                            app.data.rec[i] = newRec; 
+                            app.entry.cancelEdit();
+                        } else { 
+                            app.data.rec.push(newRec); 
+                            document.getElementById('modal-save-success').style.display = 'flex';
+                        }
+                        app.saveData(); 
+                        app.entry.renderHistory();
+                    }
+                },
+
+                nextEntry: () => {
+                    document.getElementById('modal-save-success').style.display = 'none';
+                    app.entry.cancelEdit();
+                    setTimeout(() => {
+                        if(document.getElementById('template-select').value) {
+                            app.entry.startEntry();
+                        }
+                    }, 300);
+                },
+
+                finishEntry: () => {
+                    document.getElementById('modal-save-success').style.display = 'none';
+                    app.entry.cancelEdit();
+                },
+
+                renderHistory: () => {
+                    const c = document.getElementById('dynamic-table-container'); 
+                    
+                    // เลือก Source ข้อมูลตามประเภทโฟลเดอร์ (แชร์มาจาก Cloud หรือ อยู่ในเครื่อง)
+                    const recordsToRender = app.currProjIsShared ? app.sharedRec : app.data.rec.filter(r => r.pid === app.currProj);
+                    const rs = recordsToRender.sort((a,b) => new Date(a.created) - new Date(b.created)); 
+                    
+                    document.getElementById('record-count').innerText = rs.length;
+                    
+                    if(!rs.length) {
+                        c.innerHTML = '<div style="text-align:center; padding:32px; color:#666;">ยังไม่มีข้อมูล</div>';
+                        return;
+                    }
+                    
+                    const t = app.data.temp[rs[0].tid] || Object.values(app.data.temp)[0];
+                    let h = ''; 
+                    const col = (fs) => fs.forEach(f => h += `<th>${f.col||f.label}</th>`); 
+                    if(t?.sections) t.sections.forEach(s => col(s.fields));
+                    
+                    let b = ''; 
+                    
+                    // หาข้อมูลโปรเจกต์เพื่อเช็คสิทธิ์ (Viewer หรือ Editor)
+                    const p = app.data.proj.find(x => x.id === app.currProj);
+                    const isViewer = p && p.isJoined && p.accessLevel === 'viewer';
+
+                    rs.forEach((r, i) => { 
+                        let rd = ''; 
+                        const cell = (fs) => fs.forEach(f => rd += `<td>${r.data[f.id] || '-'}</td>`); 
+                        if(t?.sections) t.sections.forEach(s => cell(s.fields)); 
+                        
+                        // ถ้ายูสเซอร์เป็นแค่ Viewer จะไม่เห็นปุ่มดินสอ แต่จะเห็นรูปล็อคแทน
+                        const editBtn = isViewer ? 
+                            `<button class="btn-icon-edit" style="opacity:0.3; cursor:not-allowed;" title="ไม่มีสิทธิ์แก้ไข"><i class="ph ph-lock-key"></i></button>` : 
+                            `<button class="btn-icon-edit" onclick="app.entry.edit('${r.id}')"><i class="ph ph-pencil-simple"></i></button>`;
+
+                        b += `<tr><td style="text-align:center; font-weight:bold; color:var(--dark-accent);">${i+1}</td>${rd}<td style="text-align:center;">${editBtn}</td></tr>`; 
+                    });
+                    
+                    c.innerHTML = `<table class="dark-table"><thead><tr><th width="50">#</th>${h}<th width="50">แก้ไข</th></tr></thead><tbody>${b}</tbody></table>`;
+                },
+                
+                edit: (rid) => {
+                    const recordsToRender = app.currProjIsShared ? app.sharedRec : app.data.rec;
+                    const r = recordsToRender.find(x => x.id === rid);
+                    if(!r) return;
+
+                    document.getElementById('template-select').value = r.tid;
+                    app.entry.loadFields();
+                    setTimeout(() => { 
+                        app.entry.startEntry();
+                        app.entry.tempData = {...r.data};
+                        document.getElementById('edit-id').value = r.id;
+                        
+                        Object.keys(r.data).forEach(k => {
+                            const val = r.data[k];
+                            const input = document.getElementById(`input-${k}`);
+                            if(input) input.value = val;
+                            
+                            const radios = document.getElementsByName(k);
+                            if(radios.length) {
+                                radios.forEach(rad => {
+                                    if(rad.value == val) { 
+                                        rad.checked = true; 
+                                        rad.closest('.step-radio-opt')?.classList.add('selected'); 
+                                    }
+                                });
+                            }
+                        });
+                    }, 100);
+                },
+                
+                cancelEdit: () => { 
+                    document.getElementById('data-form').reset(); 
+                    document.getElementById('edit-id').value = ''; 
+                    
+                    document.getElementById('entry-preview-container').innerHTML = '<div style="text-align:center; color:var(--text-muted); padding-top:40px;">กรุณาเลือก Template เพื่อเริ่มกรอกข้อมูล</div>';
+                    document.getElementById('entry-preview-container').classList.add('active');
+                    document.getElementById('entry-steps-container').classList.remove('active');
+                    document.getElementById('step-controls').style.display = 'none';
+                    app.entry.tempData = {};
+                    
+                    if(document.getElementById('template-select').value) {
+                        app.entry.loadFields();
+                    }
+                }
+            },
+            
+            feedback: {
+                currentCaptcha: "",
+                generateCaptcha: () => {
+                    const chars = '0123456789';
+                    let cap = '';
+                    for (let i = 0; i < 5; i++) {
+                        cap += chars.charAt(Math.floor(Math.random() * chars.length));
+                    }
+                    app.feedback.currentCaptcha = cap;
+                    document.getElementById('fb-captcha-display').innerText = cap;
+                    document.getElementById('fb-captcha-input').value = '';
+                },
+                submit: async (e) => {
+                    e.preventDefault();
+                    const inputCaptcha = document.getElementById('fb-captcha-input').value.trim();
+                    if (inputCaptcha !== app.feedback.currentCaptcha) {
+                        alert("รหัสยืนยันตัวตน (Captcha) ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง");
+                        app.feedback.generateCaptcha();
+                        return;
+                    }
+
+                    const submitBtn = document.getElementById('fb-submit-btn');
+                    const originalBtnText = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> กำลังส่งข้อมูล...';
+                    submitBtn.disabled = true;
+
+                    const newFeedback = {
+                        id: 'fb' + Date.now(),
+                        title: document.getElementById('fb-title').value.trim(),
+                        details: document.getElementById('fb-details').value.trim(),
+                        authorType: document.getElementById('fb-author-type').value || 'ไม่ระบุ',
+                        phone: document.getElementById('fb-phone').value.trim() || 'ไม่ระบุ',
+                        email: document.getElementById('fb-email').value.trim() || 'ไม่ระบุ',
+                        other: document.getElementById('fb-other').value.trim() || 'ไม่ระบุ',
+                        created: new Date().toISOString()
+                    };
+
+                    app.data.feedback.push(newFeedback);
+                    app.saveData();
+
+                    try {
+                        await fetch("https://formsubmit.co/ajax/toptaai006@gmail.com", {
+                            method: "POST",
+                            headers: { 
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                "หัวเรื่อง (Title)": newFeedback.title,
+                                "รายละเอียด (Details)": newFeedback.details,
+                                "ประเภทผู้เขียน (Author)": newFeedback.authorType,
+                                "เบอร์โทร (Phone)": newFeedback.phone,
+                                "อีเมล (Email)": newFeedback.email,
+                                "อื่นๆ (Other)": newFeedback.other,
+                                "_subject": "ข้อเสนอแนะ จาก ผู้ใช้งาน Research OS"
+                            })
+                        });
+                    } catch(err) {
+                        console.error("Email API failed:", err);
+                    }
+
+                    submitBtn.innerHTML = originalBtnText;
+                    submitBtn.disabled = false;
+
+                    alert("ส่งข้อเสนอแนะเรียบร้อยแล้ว ขอบคุณสำหรับข้อมูลครับ\n(หากเป็นการส่งครั้งแรก ระบบอาจส่งอีเมลไปให้เจ้าของกดยืนยัน Activate ก่อนนะครับ)");
+                    document.getElementById('feedback-form').reset();
+                    app.feedback.generateCaptcha();
+                }
+            },
+
+            exportCSV: () => {
+                const recordsToExport = app.currProjIsShared ? app.sharedRec : app.data.rec.filter(r => r.pid === app.currProj);
+                if(!recordsToExport.length) return alert('ไม่มีข้อมูลให้ดาวน์โหลด');
+                
+                const t = app.data.temp[recordsToExport[0].tid] || Object.values(app.data.temp)[0]; 
+                const h = [], k = []; 
+                const col = (fs) => fs.forEach(f => { 
+                    h.push(`"${(f.col||f.label).replace(/"/g,'""')}"`); 
+                    k.push(f.id); 
+                }); 
+                
+                if(t?.sections) t.sections.forEach(s => col(s.fields));
+                
+                let c = h.join(',') + '\n'; 
+                recordsToExport.forEach(r => { 
+                    c += k.map(key => `"${String(r.data[key] || '').replace(/"/g,'""')}"`).join(',') + '\n'; 
+                });
+                
+                const b = new Blob(["\uFEFF"+c], { type: 'text/csv;charset=utf-8;' }); 
+                const u = URL.createObjectURL(b); 
+                const l = document.createElement("a"); 
+                l.href = u; 
+                l.download = `export_${new Date().toISOString().slice(0,10)}.csv`; 
+                document.body.appendChild(l); 
+                l.click(); 
+                document.body.removeChild(l);
+            }
+        };
+
+        window.onload = app.init;
+    </script>
+</body>
+</html>
